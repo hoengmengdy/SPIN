@@ -1,6 +1,10 @@
 :root {
     --lsv-green: #0a7d28;
-    --lsv-green-dark: #0b5d2b;
+    --lsv-green-dark: #064d1b;
+    --lsv-green-deep: #03361a;
+    --gold-1: #fff3b0;
+    --gold-2: #f7c948;
+    --gold-3: #c98a0b;
     --bs-body-font-family: "Kantumruy Pro", sans-serif;
     --bs-body-color: #1f3d2b;
 }
@@ -10,44 +14,158 @@ body {
     min-height: 100dvh;
     display: flex;
     align-items: center;
-    background: radial-gradient(circle at top, #f6fff1 0%, #e6f8dd 30%, #d5efc7 100%);
+    overflow-x: hidden;
+    background:
+        radial-gradient(ellipse at 50% -10%, rgba(247, 201, 72, 0.35), transparent 55%),
+        radial-gradient(circle at 10% 90%, rgba(46, 204, 113, 0.25), transparent 45%),
+        radial-gradient(circle at 90% 80%, rgba(46, 204, 113, 0.18), transparent 40%),
+        linear-gradient(160deg, #0b6b2c 0%, #064d1b 55%, #03361a 100%);
+}
+
+/* Soft floating sparkles in the background */
+.sparkles {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.sparkles span {
+    position: absolute;
+    bottom: -20px;
+    width: var(--s, 6px);
+    height: var(--s, 6px);
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff7c2 0%, rgba(247, 201, 72, 0.6) 50%, transparent 70%);
+    opacity: 0;
+    animation: float-up var(--d, 9s) linear infinite;
+    animation-delay: var(--delay, 0s);
+}
+
+@keyframes float-up {
+    0% { transform: translateY(0) scale(0.6); opacity: 0; }
+    10% { opacity: 0.9; }
+    90% { opacity: 0.7; }
+    100% { transform: translateY(-110vh) scale(1.1); opacity: 0; }
+}
+
+main {
+    position: relative;
+    z-index: 1;
+}
+
+/* Card */
+.spin-card {
+    position: relative;
+    background: linear-gradient(180deg, #ffffff 0%, #f7fbf2 100%);
+    box-shadow:
+        0 0 0 3px rgba(247, 201, 72, 0.9),
+        0 0 0 7px rgba(255, 255, 255, 0.12),
+        0 24px 60px rgba(0, 0, 0, 0.35) !important;
+    overflow: hidden;
+}
+
+.spin-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 6px;
+    background: linear-gradient(90deg, var(--gold-3), var(--gold-2), var(--gold-1), var(--gold-2), var(--gold-3));
 }
 
 /* Height follows the screen, so the logo is readable without pushing SPIN down */
 .logo {
     width: auto;
-    height: clamp(58px, 11vh, 90px);
-    height: clamp(58px, 11svh, 90px);
+    height: clamp(52px, 10vh, 84px);
+    height: clamp(52px, 10svh, 84px);
 }
 
 .spin-subtitle {
+    display: inline-block;
+    padding: 0.35rem 1rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #e9f7e1, #fdf6d8);
+    border: 1px solid #d9ecc9;
+    color: var(--lsv-green-dark);
+    font-weight: 700;
+    font-size: clamp(0.85rem, 3.6vw, 1rem);
     text-wrap: balance;
-}
-
-.spin-title {
-    color: var(--lsv-green);
-    font-size: clamp(1.75rem, 5vw, 2.5rem);
 }
 
 /* Wheel: never taller than ~half the screen, so SPIN stays visible without scrolling */
 .wheel-container {
     position: relative;
-    width: min(100%, 440px, 54vh);
-    width: min(100%, 440px, 54svh);
+    width: min(100%, 440px, 52vh);
+    width: min(100%, 440px, 52svh);
     aspect-ratio: 1;
-    margin: 1rem 0 0.5rem;
+    margin: 1.1rem 0 0.6rem;
 }
 
-/* The frame stays still and clips the canvas. Without it, the rotating square's
-   corners widen the page on phones and the shadow spins with the wheel. */
+/* Gold rim with light bulbs. It stays still; only the rotor inside turns. */
+.wheel-rim {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    padding: 4.5%;
+    background:
+        radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.7), transparent 40%),
+        conic-gradient(from 0deg, var(--gold-3), var(--gold-2), var(--gold-1), var(--gold-2), var(--gold-3), var(--gold-2), var(--gold-1), var(--gold-2), var(--gold-3));
+    box-shadow:
+        0 16px 34px rgba(6, 77, 27, 0.35),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.5),
+        inset 0 -6px 12px rgba(120, 70, 0, 0.35);
+}
+
+.bulb {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3.2%;
+    height: 3.2%;
+    margin: -1.6% 0 0 -1.6%;
+    border-radius: 50%;
+    background: #fffbe6;
+    box-shadow: 0 0 6px 2px rgba(255, 236, 140, 0.9);
+    transform: rotate(var(--a)) translateY(calc(var(--wheel-outer, 340px) * -0.477));
+    animation: bulb-blink 1.2s ease-in-out infinite;
+}
+
+.bulb:nth-child(even) {
+    animation-delay: 0.6s;
+}
+
+.is-spinning .bulb {
+    animation-duration: 0.3s;
+}
+
+@keyframes bulb-blink {
+    0%, 100% { background: #fffbe6; box-shadow: 0 0 8px 3px rgba(255, 236, 140, 0.95); }
+    50% { background: #e0a526; box-shadow: 0 0 2px 0 rgba(255, 236, 140, 0.3); }
+}
+
+/* The frame clips the canvas. Without it, the rotating square's
+   corners widen the page on phones. */
 .wheel-frame {
+    position: relative;
     width: 100%;
     height: 100%;
     overflow: hidden;
     border-radius: 50%;
-    border: 8px solid #188f2a;
     background: #fff;
-    box-shadow: 0 14px 30px rgba(17, 94, 39, 0.2);
+    box-shadow: inset 0 0 0 3px var(--lsv-green-dark), 0 0 0 3px #a86f06;
+}
+
+/* Glossy highlight over the wheel */
+.wheel-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 50% 50%, transparent 60%, rgba(0, 0, 0, 0.18) 100%),
+        linear-gradient(160deg, rgba(255, 255, 255, 0.25) 0%, transparent 45%);
+    pointer-events: none;
 }
 
 /* Canvas and prize names rotate together */
@@ -73,57 +191,129 @@ body {
     width: calc(var(--wheel-size, 340px) * 0.4);
     margin-left: calc(var(--wheel-size, 340px) * -0.2);
     transform-origin: 50% 0;
-    transform: rotate(var(--label-angle)) translateY(calc(var(--wheel-size, 340px) * -0.44));
-    color: #1f4d2a;
-    font-size: calc(var(--wheel-size, 340px) * 0.042);
+    transform: rotate(var(--label-angle)) translateY(calc(var(--wheel-size, 340px) * -0.45));
+    color: var(--label-color, #1f4d2a);
+    font-size: calc(var(--wheel-size, 340px) * 0.043);
     font-weight: 700;
     line-height: 1.25;
     text-align: center;
     text-wrap: balance;
+    text-shadow: var(--label-shadow, none);
     pointer-events: none;
 }
 
+/* Pointer: gold pin with a red gem */
 .pointer {
     position: absolute;
-    top: -14px;
+    top: -4.5%;
     left: 50%;
+    width: 13%;
+    aspect-ratio: 0.8;
     transform: translateX(-50%);
-    width: 0;
-    height: 0;
-    border-left: 16px solid transparent;
-    border-right: 16px solid transparent;
-    border-top: 34px solid #e11d2e;
-    filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
-    z-index: 1;
+    transform-origin: 50% 30%;
+    z-index: 3;
+    filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.35));
 }
 
-/* Bootstrap button themed in LSV green */
+.pointer svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.is-spinning .pointer {
+    animation: pointer-tick 0.15s ease-in-out infinite alternate;
+}
+
+@keyframes pointer-tick {
+    from { transform: translateX(-50%) rotate(-7deg); }
+    to { transform: translateX(-50%) rotate(5deg); }
+}
+
+/* Gold SPIN button */
 .btn-spin {
-    --bs-btn-color: #fff;
-    --bs-btn-bg: var(--lsv-green);
-    --bs-btn-border-color: var(--lsv-green);
-    --bs-btn-hover-color: #fff;
-    --bs-btn-hover-bg: var(--lsv-green-dark);
-    --bs-btn-hover-border-color: var(--lsv-green-dark);
-    --bs-btn-active-color: #fff;
-    --bs-btn-active-bg: var(--lsv-green-dark);
-    --bs-btn-active-border-color: var(--lsv-green-dark);
+    --bs-btn-color: #4a2a00;
+    --bs-btn-bg: var(--gold-2);
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-color: #4a2a00;
+    --bs-btn-hover-bg: var(--gold-2);
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-color: #4a2a00;
+    --bs-btn-active-bg: var(--gold-3);
+    --bs-btn-active-border-color: transparent;
     --bs-btn-disabled-color: #fff;
     --bs-btn-disabled-bg: #7a9c84;
-    --bs-btn-disabled-border-color: #7a9c84;
-    --bs-btn-focus-shadow-rgb: 10, 125, 40;
+    --bs-btn-disabled-border-color: transparent;
+    --bs-btn-focus-shadow-rgb: 247, 201, 72;
     font-weight: 700;
+    background-image: linear-gradient(180deg, #fff1a8 0%, #f7c948 45%, #e0a526 100%);
+    box-shadow: 0 5px 0 #a86f06, 0 10px 20px rgba(168, 111, 6, 0.35);
+    transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.2s ease;
+}
+
+.btn-spin:hover {
+    filter: brightness(1.05);
+}
+
+.btn-spin:active {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 #a86f06, 0 4px 10px rgba(168, 111, 6, 0.3);
 }
 
 #spinBtn {
+    position: relative;
     width: min(100%, 280px);
+    padding-top: 0.7rem;
+    padding-bottom: 0.7rem;
+    font-size: 1.35rem;
+    letter-spacing: 0.12em;
     touch-action: manipulation;
-    letter-spacing: 0.04em;
-    box-shadow: 0 8px 18px rgba(10, 125, 40, 0.3);
+    overflow: hidden;
+    animation: spin-pulse 1.8s ease-in-out infinite;
+}
+
+/* Shine sweeping across the button */
+#spinBtn::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -60%;
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+    transform: skewX(-20deg);
+    animation: shine 2.6s ease-in-out infinite;
+}
+
+@keyframes shine {
+    0%, 55% { left: -60%; }
+    100% { left: 130%; }
+}
+
+@keyframes spin-pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
 }
 
 #spinBtn:disabled {
-    box-shadow: none;
+    animation: none;
+    background-image: linear-gradient(180deg, #9bb8a3, #6f8f78);
+    box-shadow: 0 3px 0 #556d5c;
+    font-size: 1.05rem;
+    letter-spacing: 0;
+}
+
+#spinBtn:disabled::after {
+    display: none;
+}
+
+/* Result box */
+#result {
+    background: linear-gradient(90deg, #eaf8e2, #fdf6d8);
+    border: 1px solid #f0d77a;
+    color: var(--lsv-green-dark);
+    border-radius: 1rem;
+    font-size: 1.05rem;
 }
 
 #winnerText,
@@ -131,7 +321,98 @@ body {
     text-wrap: balance;
 }
 
+/* Winner popup */
+.winner-modal {
+    overflow: hidden;
+    background: linear-gradient(180deg, #fffdf3 0%, #ffffff 60%);
+    box-shadow: 0 0 0 4px var(--gold-2), 0 30px 60px rgba(0, 0, 0, 0.4);
+}
+
+.winner-badge {
+    display: inline-block;
+    padding: 0.3rem 1.1rem;
+    margin-bottom: 0.75rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--lsv-green), #18a33f);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    box-shadow: 0 4px 12px rgba(10, 125, 40, 0.35);
+}
+
+.winner-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 1rem;
+    width: min(240px, 70vw);
+    aspect-ratio: 1;
+}
+
+/* Rotating light rays behind the prize */
+.winner-stage::before {
+    content: "";
+    position: absolute;
+    inset: -12%;
+    border-radius: 50%;
+    background: repeating-conic-gradient(rgba(247, 201, 72, 0.4) 0deg 10deg, transparent 10deg 20deg);
+    -webkit-mask: radial-gradient(circle, #000 25%, transparent 70%);
+    mask: radial-gradient(circle, #000 25%, transparent 70%);
+    animation: rays 12s linear infinite;
+}
+
+@keyframes rays {
+    to { transform: rotate(360deg); }
+}
+
 .winner-img {
-    max-height: min(240px, 38vh);
+    position: relative;
+    max-height: min(220px, 34vh);
     object-fit: contain;
+    filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.25));
+    animation: pop-in 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+@keyframes pop-in {
+    from { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+    to { transform: scale(1) rotate(0); opacity: 1; }
+}
+
+#winnerText {
+    color: var(--lsv-green-dark);
+}
+
+/* Confetti */
+.confetti {
+    position: fixed;
+    top: -16px;
+    width: 9px;
+    height: 14px;
+    z-index: 2000;
+    pointer-events: none;
+    border-radius: 2px;
+    animation: confetti-fall var(--fall, 3s) cubic-bezier(0.25, 0.4, 0.5, 1) forwards;
+}
+
+@keyframes confetti-fall {
+    to {
+        transform: translate(var(--drift, 0), 105vh) rotate(var(--spin, 720deg));
+        opacity: 0.8;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sparkles,
+    .confetti {
+        display: none;
+    }
+
+    #spinBtn,
+    #spinBtn::after,
+    .bulb,
+    .is-spinning .pointer,
+    .winner-stage::before {
+        animation: none;
+    }
 }

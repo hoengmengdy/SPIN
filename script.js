@@ -28,12 +28,13 @@ const options = [{
 ];
 
 // ពណ៌ផ្នែកកង់ (មួយពណ៌ក្នុងមួយរង្វាន់) - រង្វាន់ធំប្រើពណ៌មាស
+// [ពណ៌ខាងក្នុង, ពណ៌គែម, ពណ៌អក្សរ]
 const colors = [
-    "#f6f5e7",
-    "#dfead8",
-    "#f6f5e7",
-    "#fde9a9",
-    "#dfead8"
+    ["#ffffff", "#fff6d6", "#0b5d2b"],
+    ["#18a33f", "#0a6b26", "#ffffff"],
+    ["#ffffff", "#fff6d6", "#0b5d2b"],
+    ["#ffe27a", "#f2b51d", "#5a3500"],
+    ["#18a33f", "#0a6b26", "#ffffff"]
 ];
 
 const FONT_FAMILY = '"Kantumruy Pro", sans-serif';
@@ -76,12 +77,41 @@ options.forEach((item, i) => {
     label.className = "wheel-label";
     label.textContent = item.text.trim();
     label.style.setProperty("--label-angle", `${(i + 0.5) * 360 / options.length}deg`);
+    label.style.setProperty("--label-color", colors[i][2]);
+    if (colors[i][2] === "#ffffff") {
+        label.style.setProperty("--label-shadow", "0 1px 2px rgba(0, 0, 0, 0.35)");
+    }
     rotor.appendChild(label);
 });
+
+// អំពូលភ្លើងជុំវិញគែមកង់
+const wheelContainer = document.getElementById("wheelContainer");
+const rim = document.getElementById("wheelRim");
+const BULB_COUNT = 20;
+
+for (let i = 0; i < BULB_COUNT; i++) {
+    const bulb = document.createElement("span");
+    bulb.className = "bulb";
+    bulb.style.setProperty("--a", `${i * 360 / BULB_COUNT}deg`);
+    rim.prepend(bulb);
+}
+
+// ផ្កាយភ្លឺៗអណ្ដែតលើផ្ទៃខាងក្រោយ
+const sparkles = document.querySelector(".sparkles");
+
+for (let i = 0; i < 24; i++) {
+    const dot = document.createElement("span");
+    dot.style.left = `${Math.random() * 100}%`;
+    dot.style.setProperty("--s", `${4 + Math.random() * 8}px`);
+    dot.style.setProperty("--d", `${7 + Math.random() * 8}s`);
+    dot.style.setProperty("--delay", `${-Math.random() * 15}s`);
+    sparkles.appendChild(dot);
+}
 
 // ទំហំអក្សរតាមទំហំកង់
 function updateWheelSize() {
     rotor.style.setProperty("--wheel-size", `${rotor.clientWidth}px`);
+    rim.style.setProperty("--wheel-outer", `${rim.clientWidth}px`);
 }
 
 updateWheelSize();
@@ -104,11 +134,14 @@ function drawWheel(images = []) {
         ctx.arc(center, center, radius, start, start + arc);
         ctx.closePath();
 
-        ctx.fillStyle = colors[i];
+        const fill = ctx.createRadialGradient(center, center, HUB_RADIUS, center, center, radius);
+        fill.addColorStop(0, colors[i][0]);
+        fill.addColorStop(1, colors[i][1]);
+        ctx.fillStyle = fill;
         ctx.fill();
 
-        ctx.strokeStyle = "#c9d8c2";
-        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#f7c948";
+        ctx.lineWidth = 3;
         ctx.stroke();
 
         // បង្វិលទៅកណ្ដាលផ្នែក - ផ្នែកខាងលើរូបបែរទៅគែមកង់
@@ -128,7 +161,7 @@ function drawWheel(images = []) {
 }
 
 // គូររង្វង់កណ្ដាល ជាមួយឡូហ្គោ
-const HUB_RADIUS = 46;
+const HUB_RADIUS = 48;
 const LOGO_CROP = { x: 95, y: 85, w: 1050, h: 600 }; // កាត់គែមសរបស់ Logo.png
 let logoImg = null;
 
@@ -136,11 +169,19 @@ function drawCenterCircle() {
     ctx.beginPath();
     ctx.arc(center, center, HUB_RADIUS, 0, Math.PI * 2);
 
+    ctx.save();
+    ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
+    ctx.shadowBlur = 10;
     ctx.fillStyle = "#ffffff";
     ctx.fill();
+    ctx.restore();
 
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "#188f2a";
+    const ring = ctx.createLinearGradient(center - HUB_RADIUS, center - HUB_RADIUS, center + HUB_RADIUS, center + HUB_RADIUS);
+    ring.addColorStop(0, "#fff3b0");
+    ring.addColorStop(0.5, "#f7c948");
+    ring.addColorStop(1, "#b07507");
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = ring;
     ctx.stroke();
 
     if (logoImg) {
@@ -214,7 +255,8 @@ function spin() {
 
     rotation = 3600 + finalRotation;
 
-    rotor.style.transition = "transform 5s ease-out";
+    wheelContainer.classList.add("is-spinning");
+    rotor.style.transition = "transform 5s cubic-bezier(0.15, 0.6, 0.2, 1)";
     rotor.style.transform = `rotate(${rotation}deg)`;
 
     setTimeout(() => {
@@ -230,7 +272,10 @@ function spin() {
         winnerImg.alt = prize.text;
 
         document.getElementById("winnerText").innerHTML =
-            `🎉 អ្នកទទួលបាន<br>${prize.text}`;
+            `អ្នកទទួលបាន<br>${prize.text}`;
+
+        wheelContainer.classList.remove("is-spinning");
+        launchConfetti();
 
         bootstrap.Modal.getOrCreateInstance(
             document.getElementById("winnerPopup")
@@ -244,3 +289,25 @@ function spin() {
 }
 
 document.getElementById("spinBtn").addEventListener("click", spin);
+
+// ក្រដាសពណ៌ធ្លាក់ពេលឈ្នះ
+function launchConfetti() {
+    const palette = ["#f7c948", "#18a33f", "#e11d2e", "#ffffff", "#fff3b0", "#0a7d28"];
+
+    for (let i = 0; i < 120; i++) {
+        const piece = document.createElement("span");
+        piece.className = "confetti";
+        piece.style.left = `${Math.random() * 100}vw`;
+        piece.style.background = palette[i % palette.length];
+        piece.style.animationDelay = `${Math.random() * 0.6}s`;
+        piece.style.setProperty("--fall", `${2.4 + Math.random() * 2}s`);
+        piece.style.setProperty("--drift", `${(Math.random() - 0.5) * 200}px`);
+        piece.style.setProperty("--spin", `${(Math.random() - 0.5) * 1440}deg`);
+        if (Math.random() > 0.5) {
+            piece.style.borderRadius = "50%";
+            piece.style.height = "9px";
+        }
+        piece.addEventListener("animationend", () => piece.remove());
+        document.body.appendChild(piece);
+    }
+}

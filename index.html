@@ -13,6 +13,8 @@
 </head>
 
 <body>
+    <div class="sparkles" aria-hidden="true"></div>
+
     <main class="container px-2 px-sm-3 py-2 py-md-4">
         <div class="row justify-content-center">
             <div class="col-12 col-sm-10 col-md-8 col-lg-6 col-xl-5">
@@ -21,11 +23,26 @@
                         <img class="logo" src="Logo.png" alt="LSV Industry" width="1250" height="812">
                         <p class="spin-subtitle mb-0">ស្កេន QR រួចបង្វិល ដើម្បីឈ្នះរង្វាន់មួយ!</p>
 
-                        <div class="wheel-container">
-                            <div class="pointer" aria-hidden="true"></div>
-                            <div class="wheel-frame">
-                                <div id="wheelRotor" class="wheel-rotor">
-                                    <canvas id="wheel" role="img" aria-label="កង់រង្វាន់ LSV"></canvas>
+                        <div id="wheelContainer" class="wheel-container">
+                            <div class="pointer" aria-hidden="true">
+                                <svg viewBox="0 0 40 50">
+                                    <defs>
+                                        <linearGradient id="pinGold" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0" stop-color="#fff3b0" />
+                                            <stop offset="0.5" stop-color="#f7c948" />
+                                            <stop offset="1" stop-color="#b07507" />
+                                        </linearGradient>
+                                    </defs>
+                                    <path d="M20 49 L5 20 A15 15 0 1 1 35 20 Z" fill="url(#pinGold)" stroke="#8a5a00" stroke-width="1.5" />
+                                    <circle cx="20" cy="15" r="7" fill="#e11d2e" stroke="#fff" stroke-width="2" />
+                                    <circle cx="17.5" cy="12.5" r="2" fill="#fff" opacity="0.8" />
+                                </svg>
+                            </div>
+                            <div id="wheelRim" class="wheel-rim">
+                                <div class="wheel-frame">
+                                    <div id="wheelRotor" class="wheel-rotor">
+                                        <canvas id="wheel" role="img" aria-label="កង់រង្វាន់ LSV"></canvas>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -41,11 +58,14 @@
 
     <div id="winnerPopup" class="modal fade" tabindex="-1" aria-labelledby="winnerText" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-sm">
-            <div class="modal-content border-0 rounded-4 text-center">
+            <div class="modal-content winner-modal border-0 rounded-4 text-center">
                 <div class="modal-body p-4">
-                    <img id="winnerImg" class="winner-img img-fluid mb-3" src="" alt="">
+                    <div class="winner-badge">🎉 អបអរសាទរ!</div>
+                    <div class="winner-stage">
+                        <img id="winnerImg" class="winner-img img-fluid" src="" alt="">
+                    </div>
                     <h2 id="winnerText" class="h4 fw-bold mb-3"></h2>
-                    <button type="button" class="btn btn-spin rounded-pill px-4" data-bs-dismiss="modal">បិទ</button>
+                    <button type="button" class="btn btn-spin rounded-pill px-5" data-bs-dismiss="modal">បិទ</button>
                 </div>
             </div>
         </div>
